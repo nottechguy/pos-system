@@ -130,7 +130,8 @@
                         @endif
                     </td>
                     <td class="action-links" style="display: flex; gap: 8px; align-items: center;">
-                        <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.8rem;" onclick="toggleEditRow({{ $code->id }})">Editar</button>
+
+                        <x-table-action-button type="button" action="edit" onclick="toggleEditRow({{ $code->id }})">Editar</x-table-action-button>
 
                         <form action="{{ route('admin.products.barcodes.destroy', [$product->id, $code->id]) }}" method="POST" onsubmit="return confirm('¿Estás seguro de eliminar este código de barras?');" style="display: inline;">
                             @csrf
@@ -176,8 +177,12 @@
                                 </div>
 
                                 <div style="display: flex; gap: 6px;">
-                                    <button type="submit" class="btn btn-secondary" style="background: #059669; color: white; padding: 6px 12px; font-size: 0.85rem;">Guardar</button>
-                                    <button type="button" class="btn btn-secondary" style="background: #e5e7eb; color: #374151; padding: 6px 12px; font-size: 0.85rem;" onclick="toggleEditRow({{ $code->id }})">Cancelar</button>
+                                    <x-bmdc-button type="button" variant="text"  onclick="toggleEditRow({{ $code->id }})">
+                                        Cancelar
+                                    </x-bmdc-button>
+                                    <x-bmdc-button type="submit" variant="raised">
+                                        Guardar
+                                    </x-bmdc-button>
                                 </div>
                             </div>
                         </form>

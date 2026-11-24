@@ -528,6 +528,12 @@ textarea.form-control {
 
 .module-card a {
     color: var(--primary-color);
+    background-color: #dfdfdf;
+    display: flex;
+    height: 38px;
+    padding: 8px;
+    justify-content: center;
+    align-items: center;
 }
 
 .business-dialog-cover-img__container--fileuploader {
