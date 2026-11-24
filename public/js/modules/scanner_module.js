@@ -99,7 +99,7 @@ defineModule("ProductAsyncSearch", ["$", "GlobalBarcodeScanner", "AsyncRequest"]
                 })
                 .onError(function(xhr) {
                     if (searchInput) searchInput.value = '';
-                    alert("Barcode not found in database: " + barcode);
+                    alert("Código de barras no encontrado en la base de datos: " + barcode);
                 })
                 .send();
         });

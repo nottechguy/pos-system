@@ -2,7 +2,7 @@ defineModule("ProductsUIController", ["$"], function(global, requireModule, requ
     'use strict';
 
     function confirmDeletion(event) {
-        if (!confirm("Are you sure you want to delete this product?")) {
+        if (!confirm("¿Estás seguro que deseas eliminar este producto?")) {
             event.preventDefault();
         }
     }

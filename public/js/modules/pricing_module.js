@@ -2,7 +2,7 @@ defineModule("PricingUIController", ["$"], function(global, requireModule, requi
     'use strict';
 
     function confirmRuleDeletion(event) {
-        if (!confirm("Remove this pricing rule? This will affect POS calculations immediately.")) {
+        if (!confirm("¿Eliminar esta regla de precios? Esto afectará de inmediato a los cálculos en el punto de venta.")) {
             event.preventDefault();
         }
     }
