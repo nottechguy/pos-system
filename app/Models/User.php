@@ -45,6 +45,10 @@ class User extends Authenticatable {
         ];
     }
 
+    public function isActive(): string {
+        return $this->status == 'active';
+    }
+
     public function business(): BelongsTo {
         return $this->belongsTo(Business::class);
     }
