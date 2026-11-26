@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Requests\StoreProductRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Product;
@@ -164,22 +165,8 @@ public function searchComponentsAjax(Request $request)
     return response()->json($products);
 }
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'department_id' => 'required|exists:departments,id',
-            'category_id' => 'nullable|exists:product_categories,id',
-            'inventory_unit_id' => 'required|exists:measurement_units,id',
-            'sale_unit_id' => 'required|exists:measurement_units,id',
-            'sku' => 'nullable|string|max:50|unique:products,sku',
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'product_type' => 'required|string|max:50',
-            'primary_barcode' => 'nullable|string|max:50|unique:product_barcodes,barcode',
-            'allows_fractional_qty' => 'boolean',
-            'track_inventory' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
+    public function store(StoreProductRequest $request) {
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {
@@ -190,7 +177,7 @@ public function searchComponentsAjax(Request $request)
             $validated['allows_fractional_qty'] = $request->has('allows_fractional_qty');
             $validated['track_inventory'] = $request->has('track_inventory');
             $validated['sale_to_inventory_factor'] = 1; // Default
-            
+
             // Generate SKU if empty
             if (empty($validated['sku'])) {
                 $validated['sku'] = strtoupper(uniqid('PRD-'));
@@ -198,12 +185,12 @@ public function searchComponentsAjax(Request $request)
 
             $product = Product::create($validated);
 
-            // Register the primary barcode if provided (via scanner or generator)
-            if (!empty($validated['primary_barcode'])) {
+            $barcode = trim((string) ($validated['primary_barcode'] ?? ''));
+            if ($barcode !== '') {
                 ProductBarcode::create([
                     'product_id' => $product->id,
                     'unit_id' => $validated['sale_unit_id'],
-                    'barcode' => $validated['primary_barcode'],
+                    'barcode' => $barcode,
                     'conversion_factor' => 1,
                     'is_primary' => true,
                 ]);
@@ -219,8 +206,8 @@ public function searchComponentsAjax(Request $request)
             if ($unitCode === 'box') {
                 return redirect()->route('admin.products.box.index', $product->id)
                                  ->with('success', 'Producto creado. Ahora configura el contenido de la caja.');
-            } 
-            
+            }
+
             // Handle Package redirection (matches 'package' from your seeder)
             if ($unitCode === 'package' || $unitCode === 'paquete' || $unitCode === 'pkg') {
                 return redirect()->route('admin.products.package.index', $product->id)
