@@ -300,8 +300,9 @@ return [
             'headline_edit' => 'Editar producto',
             'description_edit' => '',
             'search_placeholder' => 'Escanee el código de barras o escriba el nombre/SKU para buscar...',
-            'search_button' => 'buscar',
-            'search_clear' => 'Limpiar',
+            'filters_button' => 'Filtros',
+            'search_button' => 'Buscar',
+            'search_clear_button' => 'Limpiar',
             'back' => 'Volver atrás',
             'form' => [
                 'barcode' => 'Código de barras principal (escanear o generar)',
