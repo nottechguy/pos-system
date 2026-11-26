@@ -1,8 +1,23 @@
 @php
     $currentUser = auth()->user();
     $avatarUrl = $currentUser->avatar_path ? Storage::url($currentUser->avatar_path) : null;
-    // Terminal info can be passed or fetched from session/auth
-    $terminalName = session('active_terminal_name', 'Terminal 1');
+
+    $terminalName = session('active_terminal_name');
+    if (!$terminalName) {
+        $terminalId = session('active_terminal_id');
+        $terminal = $terminalId
+            ? \App\Models\PosTerminal::find($terminalId)
+            : \App\Models\PosTerminal::where('is_active', true)->orderBy('id')->first();
+
+        $terminalName = $terminal?->name ?? 'Terminal 1';
+        if ($terminal) {
+            session([
+                'active_terminal_id' => $terminal->id,
+                'active_terminal_name' => $terminal->name,
+                'active_store_id' => $terminal->store_id,
+            ]);
+        }
+    }
 @endphp
 
 <div class="appbar__section appbar__section--cashier" data-jscontroller="POSCashierController" data-jscbi="[init, 0, null, user_{{ $currentUser->id }}]">
