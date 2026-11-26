@@ -401,7 +401,10 @@ return [
         'promotions' => [
             'back' => 'Volver atrás',
             'delete' => 'Eliminar promoción'
-        ]
+        ],
+        'users' => [
+            'delete' => 'Eliminar usuario'
+        ],
     ],
     'validations' => [
         'business' => [
