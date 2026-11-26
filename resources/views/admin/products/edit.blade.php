@@ -18,7 +18,7 @@
         <h2>{{ __('messages.dashboard.products.headline_edit') }}: {{ $product->name }}</h2>
     </div>
     <div class="dashboard-header__actions" style="display: flex; gap: 10px;">
-        <x-bmdc-button type="link" href="{{ route('admin.products.index') }}" variant="outlined">
+        <x-bmdc-button type="link" href="{{ url()->previous() }}" variant="outlined">
             <x-slot name="mIcon">
                 <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>
             </x-slot>

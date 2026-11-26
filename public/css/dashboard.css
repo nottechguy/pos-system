@@ -236,6 +236,17 @@ body {
     margin-bottom: 20px;
 }
 
+.customer-edit-tabs-wrapper .form-panel {
+    border-top-left-radius: 0px;
+    border-top-right-radius: 0px;
+    border-top: 0px;
+}
+
+.customer-edit-tabs-wrapper .c_tab-scroller__scroll-content {
+    background-color: #ffffff;
+    border: 1px solid #dddddd;
+}
+
 .form-panel:last-child {
     margin-bottom: 0;
 }
@@ -327,10 +338,50 @@ body {
     margin-top: 5px;
 }
 
+@keyframes customerPriceRowHighlight {
+    0% {
+        background-color: #d1fae5;
+    }
+    100% {
+        background-color: transparent;
+    }
+}
+
+.customer-price-row--highlight {
+    animation: customerPriceRowHighlight 1.2s ease-out;
+}
+
 textarea.form-control {
     resize: vertical;
     min-height: 100px;
     font-family: inherit;
+}
+
+.dynamic-product-search {
+    position: relative;
+}
+
+.dynamic-product-search .dps-item {
+    position: relative;
+    padding: 10px 12px;
+    border-bottom: 1px solid #f3f4f6;
+    display: flex;
+    gap: 20px;
+}
+
+.dynamic-product-search .dps-item__container {
+    display: flex; flex-direction: column;
+}
+
+.dynamic-product-search .dps-item__name {
+    color: #1f2937; font-size: 0.95rem;
+}
+.dynamic-product-search .dps-item__sku {
+    color: #6b7280; font-size: 0.8rem;
+}
+
+.dynamic-product-search .dps-item__price {
+    color: #059669; font-weight: 600; font-size: 0.95rem;
 }
 
 /* Alerts */
