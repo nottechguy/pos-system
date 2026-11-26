@@ -127,7 +127,7 @@ class SalesStatisticsService
             'net_profit' => (float) $netProfit,
             'profit_margin' => (float) $profitMargin,
             'total_discount' => (float) $totalDiscount,
-            'total_tax' => (float) $totalTax,
+            'total_tax' => (float) $totalTax,       
             'top_products' => $topProducts,
             'payment_breakdown' => $paymentBreakdown,
         ];
