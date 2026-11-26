@@ -1,13 +1,10 @@
 defineModule("DynamicProductSearchRegister", ["TemplateEngine"], function (global, requireModule, requireDynamic, requireLazy, module, exports, TemplateEngine) {
     'use strict';
     TemplateEngine.register("dps_result_item", `
-        <div class="dps-item" data-jscontroller="DynamicProductSearch" data-jsclick="@selectItem" data-id="{{id}}" data-name="{{name}}" data-sku="{{sku}}" data-unit="{{unit}}" data-price="{{price}}" style="padding: 10px 12px; cursor: pointer; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; flex-direction: column;">
-                <strong style="color: #1f2937; font-size: 0.95rem;">{{name}}</strong>
-                <span style="color: #6b7280; font-size: 0.8rem;">SKU: {{sku}} | Unidad: {{unit}}</span>
-            </div>
-            <div style="color: #059669; font-weight: 600; font-size: 0.95rem;">
-                $\{{price}}
+        <div class="dps-item" data-jscontroller="DynamicProductSearch" data-jsclick="@selectItem" data-id="{{id}}" data-name="{{name}}" data-sku="{{sku}}" data-unit="{{unit}}" data-price="{{price}}">
+            <div class="dps-item__container">
+                <div><strong class="dps-item__name">{{name}}</strong> - <strong class="dps-item__price">$\{{price}}</strong></div>
+                <span class="dps-item__sku">SKU: {{sku}} | Unidad: {{unit}}</span>
             </div>
         </div>
     `);
