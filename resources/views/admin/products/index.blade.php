@@ -130,8 +130,20 @@
     </tbody>
 </table>
 
-<div style="margin-top: 20px;">
-    {{ $products->links('partials.custom-pagination') }}
+<div style="margin-top: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;">
+    @if($products->total() > 0)
+        <div style="font-size: 0.9rem; color: var(--text-muted, #4b5563);">
+            Mostrando <strong>{{ $products->firstItem() }}–{{ $products->lastItem() }}</strong> de <strong>{{ number_format($products->total()) }}</strong> {{ $products->total() === 1 ? 'producto' : 'productos' }}
+        </div>
+    @else
+        <div style="font-size: 0.9rem; color: var(--text-muted, #4b5563);">
+            0 productos
+        </div>
+    @endif
+
+    <div>
+        {{ $products->links('partials.custom-pagination') }}
+    </div>
 </div>
 
 @endsection
