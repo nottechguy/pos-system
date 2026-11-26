@@ -17,7 +17,7 @@
 </div>
 
 <div class="form-panel">
-    <table class="table" style="width: 100%; border-collapse: collapse;">
+    <table class="data-table" style="width: 100%; border-collapse: collapse;">
         <thead>
             <tr style="text-align: left; border-bottom: 1px solid #e5e7eb;">
                 <th style="padding: 10px;">Avatar</th>
@@ -44,19 +44,17 @@
                 <td style="padding: 10px;">{{ $user->code }}</td>
                 <td style="padding: 10px; font-weight: 500;">{{ $user->full_name }}</td>
                 <td style="padding: 10px; color: #6b7280; font-size: 0.9rem;">{{ $user->email }}<br>{{ $user->phone }}</td>
-                <td style="padding: 10px;"><span style="background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem;">{{ $user->role->name ?? 'N/A' }}</span></td>
+                <td style="padding: 10px;"><span style="background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 4px; font-size: 0.85rem;">{{ $user->role->code ? __("messages.roles." . $user->role->code . ".name") : 'N/A' }}</span></td>
                 <td style="padding: 10px;">
                     <span style="color: {{ $user->status === 'active' ? '#059669' : '#dc2626' }}; font-weight: 500;">
-                        {{ ucfirst($user->status) }}
+                    {{ $user->isActive() ? __('messages.dashboard.products.status_active') : __('messages.dashboard.products.status_inactive') }}
+                </span>
                     </span>
                 </td>
-                <td style="padding: 10px; text-align: right;">
-                    <a href="{{ route('admin.users.edit', $user->id) }}" style="margin-right: 10px; color: #2563eb; text-decoration: none;">Editar</a>
-                    <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('¿Está seguro de eliminar este usuario?');">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" style="background: none; border: none; color: #dc2626; cursor: pointer; padding: 0;">Eliminar</button>
-                    </form>
+                <td class="action-links" style="padding: 10px; text-align: right;">
+                    <a href="{{ route('admin.users.edit', $user->id) }}">
+                        <x-table-action-button type="button" class="" action="edit">{{ __('messages.edit') }}</x-table-action-button>
+                    </a>
                 </td>
             </tr>
             @empty
