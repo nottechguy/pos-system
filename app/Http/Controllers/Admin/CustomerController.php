@@ -138,8 +138,10 @@ class CustomerController extends Controller
             }
 
             DB::commit();
-            return redirect()->route('admin.customers.edit', $customer->id)
-                             ->with('success', 'Precios personalizados guardados correctamente.');
+            return redirect()->route('admin.customers.edit', [
+                'customer' => $customer->id,
+                'mode' => $request->input('mode', 'prices'),
+                ])->with('success', 'Precios personalizados guardados correctamente.');
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->withInput()->withErrors(['error' => 'Error al guardar los precios: ' . $e->getMessage()]);
