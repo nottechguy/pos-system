@@ -71,6 +71,9 @@ class DatabaseSeeder extends Seeder
             // Revoke any existing sync tokens to avoid duplicates upon re-seeding
             $adminUser->tokens()->where('name', 'catalog-sync-token')->delete();
             $tokenResult = $adminUser->createToken('catalog-sync-token');
+
+            $plainTextToken = $tokenResult->plainTextToken;
+            file_put_contents(base_path('data/catalog-sync.token'), $plainTextToken);   
             
             if (isset($this->command)) {
                 $this->command->info("🔑 Generated Catalog Sync Token: " . $tokenResult->plainTextToken);
