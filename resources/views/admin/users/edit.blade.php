@@ -6,6 +6,24 @@
         <h2>Editar Usuario: {{ $user->full_name }}</h2>
         <p>Modifique los datos del operador o cajero.</p>
     </div>
+    <div class="dashboard-header__actions" style="display: flex; gap: 10px;">
+        <x-bmdc-button type="link" href="{{ url()->previous() }}" variant="outlined">
+            <x-slot name="mIcon">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="m313-440 224 224-57 56-320-320 320-320 57 56-224 224h487v80H313Z"/></svg>
+            </x-slot>
+            {{ __('messages.dashboard.products.back') }}
+        </x-bmdc-button>
+        <form class="delete-form" action="{{ route('admin.users.destroy', $user->id) }}" method="POST" style="display:inline;" data-jscontroller="ProductsUIController" onsubmit="return confirm('¿Está seguro de eliminar este usuario?');">
+            @csrf
+            @method('DELETE')
+            <x-bmdc-button type="submit" variant="unelevated">
+                <x-slot name="mIcon">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#FFFFFF"><path d="M280-120q-33 0-56.5-23.5T200-200v-520q-17 0-28.5-11.5T160-760q0-17 11.5-28.5T200-800h160q0-17 11.5-28.5T400-840h160q17 0 28.5 11.5T600-800h160q17 0 28.5 11.5T800-760q0 17-11.5 28.5T760-720v520q0 33-23.5 56.5T680-120H280Zm148.5-171.5Q440-303 440-320v-280q0-17-11.5-28.5T400-640q-17 0-28.5 11.5T360-600v280q0 17 11.5 28.5T400-280q17 0 28.5-11.5Zm160 0Q600-303 600-320v-280q0-17-11.5-28.5T560-640q-17 0-28.5 11.5T520-600v280q0 17 11.5 28.5T560-280q17 0 28.5-11.5Z"/></svg>
+                </x-slot>
+                {{ __('messages.dashboard.users.delete') }}
+            </x-bmdc-button>
+        </form>
+    </div>
 </div>
 
 <div class="form-panel" data-jscontroller="BusinessUIController">
