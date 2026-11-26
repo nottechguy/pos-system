@@ -367,6 +367,11 @@ textarea.form-control {
     border-bottom: 1px solid #f3f4f6;
     display: flex;
     gap: 20px;
+    cursor: pointer;
+}
+
+.dynamic-product-search .dps-item:hover {
+    background-color: #dfdfdf;
 }
 
 .dynamic-product-search .dps-item__container {

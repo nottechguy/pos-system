@@ -1,7 +1,15 @@
+@php
+    $existingComponent = $product->components->first();
+    $initialSelectedText = old('component_product_id')
+        ? ''
+        : ($existingComponent ? $existingComponent->name . ' (SKU: ' . $existingComponent->sku . ')' : '');
+@endphp
+
 @extends('layouts.dashboard')
 
 @push('scripts')
 <script src="{{ asset('js/modules/dynamic_product_search.js') }}"></script>
+<script src="{{ asset('js/modules/product_component_selector.js') }}"></script>
 @endpush
 
 @section('content')
@@ -32,6 +40,14 @@
             @error('component_product_id') 
                 <span class="invalid-feedback" style="display: block; color: #dc2626; font-size: 0.85rem; margin-top: 4px;">{{ $message }}</span> 
             @enderror
+
+            <div id="selected_component_preview" style="margin-top: 8px; padding: 8px 12px; border-radius: 6px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.9rem; display: {{ $initialSelectedText ? 'flex' : 'none' }}; align-items: center; justify-content: space-between; gap: 10px;">
+                <span>
+                    <strong>Producto seleccionado:</strong>
+                    <span id="selected_component_label">{{ $initialSelectedText }}</span>
+                </span>
+            </div>
+
         </div>
 
         <div class="form-group">

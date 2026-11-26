@@ -4,6 +4,7 @@
 <script src="{{ asset('js/modules/products_module.js') }}"></script>
 <script src="{{ asset('js/modules/scanner_module.js') }}"></script>
 <script src="{{ asset('js/modules/dynamic_product_search.js') }}"></script>
+<script src="{{ asset('js/modules/product_component_selector.js') }}"></script>
 
 <script type="text/javascript">
     document.addEventListener("DOMContentLoaded", function() {
