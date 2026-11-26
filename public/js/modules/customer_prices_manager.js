@@ -1,24 +1,57 @@
 defineModule("CustomerPricesManager", ["DynamicProductSearch", "Parent"], function (global, requireModule, requireDynamic, requireLazy, module, exports, DPS, Parent) {
     'use strict';
 
+    var isInitialized = false;
+
     function init() {
+        if (isInitialized) return;
+        isInitialized = true;
+
         DPS.onSelect(function(product, referenceElement) {
             if (product && product.id) {
-                var basePrice = product.price !== undefined ? product.price : 
-                               (product.sale_price !== undefined ? product.sale_price : 
+                var basePrice = product.price !== undefined ? product.price :
+                               (product.sale_price !== undefined ? product.sale_price :
                                (product.base_price || 0));
 
-                addProductRow(product.id, product.name, product.sku, basePrice, referenceElement, '');
+                addProductRow(product.id, product.name, product.sku, basePrice, referenceElement, '', true);
             }
         });
     }
 
-    function addProductRow(id, name, sku, basePrice, referenceElement, customPrice = '') {
+    function highlightAndScrollToRow(row) {
+        if (!row) return;
+
+        row.scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+
+        row.classList.remove('customer-price-row--highlight');
+        void row.offsetWidth;
+        row.classList.add('customer-price-row--highlight');
+
+        setTimeout(function() {
+            row.classList.remove('customer-price-row--highlight');
+        }, 1200);
+
+        var priceInput = row.querySelector('input[type="number"]');
+        if (priceInput) {
+            priceInput.focus();
+        }
+    }
+
+    function addProductRow(id, name, sku, basePrice, referenceElement, customPrice = '', animate = false) {
         var tbody = document.querySelector('#selected-products-table tbody');
         var noProductsRow = document.getElementById('no-products-row');
 
-        if (document.getElementById('prod_row_' + id)) {
-            return; // Prevent duplicates
+        if (!tbody) return;
+
+        var existingRow = document.getElementById('prod_row_' + id);
+        if (existingRow) {
+            if (animate) {
+                highlightAndScrollToRow(existingRow);
+            }
+            return;
         }
 
         if (noProductsRow) {
@@ -44,6 +77,10 @@ defineModule("CustomerPricesManager", ["DynamicProductSearch", "Parent"], functi
             </td>
         `;
         tbody.appendChild(tr);
+
+        if (animate) {
+            highlightAndScrollToRow(tr);
+        }
     }
 
     function removeProduct(id) {
@@ -61,7 +98,7 @@ defineModule("CustomerPricesManager", ["DynamicProductSearch", "Parent"], functi
     }
 
     function restoreProduct(id, name, sku, basePrice, customPrice) {
-        addProductRow(id, name, sku, basePrice, null, customPrice);
+        addProductRow(id, name, sku, basePrice, null, customPrice, false);
     }
 
     if (document.readyState === 'loading') {
