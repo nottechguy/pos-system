@@ -23,7 +23,22 @@
         <h2>{{ __('messages.dashboard.products.headline') }}</h2>
         <p>{{ __('messages.dashboard.products.description') }}</p>
     </div>
+
     <div class="dashboard-header__actions">
+
+    @if($missingPriceToolEnabled ?? false)
+        <div class="dashboard-header__bulk-pricing">
+
+            <x-bmdc-icon-button href="{{ route('admin.products.index', array_merge(request()->query(), ['missing_price' => request('missing_price') ? null : 1])) }}" aria-label="{{ request('missing_price') ? 'Ver Todos los Productos' : 'Productos Sin Costo / Precio' }}" title="{{ request('missing_price') ? 'Ver Todos los Productos' : 'Productos Sin Costo / Precio' }}">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" height="24px" width="24px" fill="#000000"><path d="M2,20V4H22V20H2Zm2-2H20V6H4V18Zm0,0V6V18Zm4-1h2V16h1q0.43,0 0.71-0.29T12,15V12q0-0.43-0.29-0.71T11,11H8V10h4V8H10V7H8V8H7Q6.58,8 6.29,8.29T6,9v3q0,0.42 0.29,0.71T7,13h3v1H6v2H8v1Zm8-0.75l2-2H14l2,2ZM14,10h4L16,8l-2,2Z"/></svg>
+            </x-bmdc-icon-button>
+
+            <x-bmdc-icon-button href="{{ route('admin.products.bulk_pricing.index', ['missing_price' => 1]) }}" aria-label="Configurar Costos y Precios" title="Configurar Costos y Precios">
+                <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#000000"><path d="M0 0h24v24H0V0z" fill="none"></path><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.39-2.1 1.39-1.6 0-2.23-.72-2.32-1.64H8.04c.1 1.7 1.36 2.66 2.86 2.97V19h2.34v-1.67c1.52-.29 2.72-1.16 2.73-2.77-.01-2.2-1.9-2.96-3.66-3.42z"></path></svg>
+            </x-bmdc-icon-button>
+        </div>
+    @endif
+
         <x-bmdc-button type="link" href="{{ route('admin.products.create') }}" variant="unelevated">
                 <x-slot name="mIcon">
                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="#ffffff"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>

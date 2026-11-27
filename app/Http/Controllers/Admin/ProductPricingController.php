@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\PriceList;
 use App\Models\ProductPrice;
 use App\Models\ProductQuantityRule;
+use Illuminate\Support\Facades\DB;
 
 class ProductPricingController extends Controller
 {
@@ -112,5 +113,106 @@ class ProductPricingController extends Controller
         }
         
         abort(403);
+    }
+
+    public function bulkIndex(Request $request)
+    {
+        $priceLists = PriceList::where('is_active', true)->orderBy('id')->get();
+        $defaultPriceList = $priceLists->firstWhere('is_default', true) ?? $priceLists->first();
+
+        $query = Product::with(['department', 'saleUnit', 'prices'])
+            ->where(function ($q) {
+                $q->whereDoesntHave('prices')
+                  ->orWhereHas('prices', function ($pq) {
+                      $pq->where(function ($sub) {
+                          $sub->whereNull('cost_price')
+                              ->orWhere('cost_price', '<=', 0)
+                              ->orWhereNull('sale_price')
+                              ->orWhere('sale_price', '<=', 0);
+                      });
+                  });
+            });
+
+        if ($request->filled('ids')) {
+            $ids = is_array($request->input('ids'))
+                ? $request->input('ids')
+                : explode(',', (string) $request->input('ids'));
+            $ids = array_filter(array_map('intval', $ids));
+
+            if (!empty($ids)) {
+                $query->whereIn('id', $ids);
+            }
+        }
+
+        $products = $query->orderBy('name')->paginate(70)->withQueryString();
+
+        return view('admin.products.bulk_pricing', compact('products', 'priceLists', 'defaultPriceList'));
+    }
+
+    public function bulkStore(Request $request)
+    {
+        $validated = $request->validate([
+            'price_list_id' => 'required|exists:price_lists,id',
+            'items' => 'required|array|min:1',
+            'items.*.product_id' => 'required|exists:products,id',
+            'items.*.cost_price' => 'nullable|numeric|min:0',
+            'items.*.sale_price' => 'nullable|numeric|min:0',
+        ]);
+
+        $priceListId = (int) $validated['price_list_id'];
+
+        DB::beginTransaction();
+        try {
+            foreach ($validated['items'] as $row) {
+                $productId = (int) $row['product_id'];
+                $costPrice = isset($row['cost_price']) && $row['cost_price'] !== '' ? (float) $row['cost_price'] : null;
+                $salePrice = isset($row['sale_price']) && $row['sale_price'] !== '' ? (float) $row['sale_price'] : null;
+
+                if ($costPrice === null && $salePrice === null) {
+                    continue;
+                }
+
+                $existing = ProductPrice::where('product_id', $productId)
+                    ->where('price_list_id', $priceListId)
+                    ->latest('id')
+                    ->first();
+
+                $finalCost = $costPrice ?? (float) ($existing?->cost_price ?? 0);
+                $finalSale = $salePrice ?? (float) ($existing?->sale_price ?? 0);
+                $margin = $finalSale > 0 ? (($finalSale - $finalCost) / $finalSale) * 100 : 0;
+
+                if ($existing) {
+                    $existing->update([
+                        'cost_price' => $finalCost,
+                        'sale_price' => $finalSale,
+                        'margin' => $margin,
+                        'created_by_user_id' => auth()->id(),
+                    ]);
+                } else {
+                    ProductPrice::create([
+                        'product_id' => $productId,
+                        'price_list_id' => $priceListId,
+                        'cost_price' => $finalCost,
+                        'sale_price' => $finalSale,
+                        'discount' => 0,
+                        'margin' => $margin,
+                        'valid_from' => now(),
+                        'created_by_user_id' => auth()->id(),
+                    ]);
+                }
+            }
+
+            DB::commit();
+
+            return redirect()
+                ->route('admin.products.index', ['missing_price' => 1])
+                ->with('success', 'Costos y precios de venta actualizados correctamente.');
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()
+                ->withInput()
+                ->withErrors(['error' => 'Error al guardar los costos y precios: ' . $e->getMessage()]);
+        }
     }
 }

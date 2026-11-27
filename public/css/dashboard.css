@@ -441,6 +441,7 @@ textarea.form-control {
     position: relative;
     display: flex;
     gap: 10px;
+    align-items: center;
 }
 
 .dashboard-header__actions form.delete-form .c_button {

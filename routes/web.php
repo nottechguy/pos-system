@@ -80,6 +80,9 @@ Route::middleware(['auth'])->prefix('admin')->name('admin.')->group(function () 
 
     Route::resource('departments', DepartmentController::class);
 
+    Route::get('products/bulk-pricing', [ProductPricingController::class, 'bulkIndex'])->name('products.bulk_pricing.index');
+    Route::post('products/bulk-pricing', [ProductPricingController::class, 'bulkStore'])->name('products.bulk_pricing.store');
+
     Route::post('products/scan-search', [ProductController::class, 'scanSearch'])->name('products.scan_search');
     Route::post('products/search-components', [ProductController::class, 'searchComponentsAjax'])->name('products.search_components');
     Route::resource('products', ProductController::class);

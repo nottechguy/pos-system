@@ -34,9 +34,8 @@ class ProductController extends Controller {
         // Expected filters array format: ?filters[is_active]=1, ?filters[allows_fractional_qty]=1, etc.
         if ($request->filled('filters') && is_array($request->filters)) {
             foreach ($request->filters as $attribute => $value) {
-                // Only permit filtering by safe boolean/attribute columns to prevent SQL injection
                 $allowedAttributes = ['is_active', 'allows_fractional_qty', 'track_inventory', 'allow_negative_inventory'];
-                
+
                 if (in_array($attribute, $allowedAttributes)) {
                     $query->where($attribute, filter_var($value, FILTER_VALIDATE_BOOLEAN));
                 }
@@ -48,12 +47,28 @@ class ProductController extends Controller {
             $query->where('department_id', $request->department_id);
         }
 
+        // Optional filter for products with empty/zero cost_price or sale_price
+        if ($request->boolean('missing_price')) {
+            $query->where(function ($q) {
+                $q->whereDoesntHave('prices')
+                  ->orWhereHas('prices', function ($pq) {
+                      $pq->where(function ($sub) {
+                          $sub->whereNull('cost_price')
+                              ->orWhere('cost_price', '<=', 0)
+                              ->orWhereNull('sale_price')
+                              ->orWhere('sale_price', '<=', 0);
+                      });
+                  });
+            });
+        }
+
         $products = $query->paginate(70)->withQueryString();
-        
+
         // Fetch active departments for the filter panel dropdown/options if needed
         $departments = Department::where('is_active', true)->get();
+        $missingPriceToolEnabled = (bool) config('catalog.missing_price_tool', false);
 
-        return view('admin.products.index', compact('products', 'departments'));
+        return view('admin.products.index', compact('products', 'departments', 'missingPriceToolEnabled'));
     }
 
     public function show(Product $product) {
