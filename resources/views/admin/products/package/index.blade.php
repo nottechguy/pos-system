@@ -46,6 +46,9 @@
                     <strong>Producto seleccionado:</strong>
                     <span id="selected_component_label">{{ $initialSelectedText }}</span>
                 </span>
+                <button type="button" id="clear_component_selection_btn" onclick="requireModule('ProductComponentSelector').clearSelection()" style="background: none; border: none; color: #dc2626; cursor: pointer; font-weight: 600; font-size: 0.85rem; padding: 2px 6px;">
+                        Quitar
+                </button>
             </div>
 
         </div>
