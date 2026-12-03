@@ -45,7 +45,9 @@ defineModule("PosStorageManager", [], function (
     exports.getCustomer = function () {
         try {
             var data = localStorage.getItem(STORAGE_KEY_CUSTOMER);
-            return data ? JSON.parse(data) : null;
+            if (!data) return null;
+            var parsed = JSON.parse(data);
+            return (parsed && typeof parsed === 'object' && parsed.id) ? parsed : null;
         } catch (e) {
             console.error("Failed to retrieve customer from localStorage", e);
             return null;
