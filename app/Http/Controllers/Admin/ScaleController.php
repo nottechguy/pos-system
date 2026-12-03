@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\Department;
 use App\Models\Product;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ScaleController extends Controller
 {
@@ -19,15 +21,18 @@ class ScaleController extends Controller
     {
         $term = $request->input('term');
         $departmentId = $request->input('department_id');
-        
-        $storeId = session('store_id', 1); // fallback store ID
+        $customerId = $request->input('customer_id');
 
-        $query = Product::with(['barcodes', 'currentPrice' => function($query) use ($storeId) {
-                // If your product_prices tie to a price list linked to a store, scope it here if needed
-                $query->join('price_lists', 'product_prices.price_list_id', '=', 'price_lists.id')
-                      ->where('price_lists.store_id', $storeId);
-            }])
-            ->where('allows_fractional_qty', true) // Only show scale-ready products
+        $storeId = $request->input('store_id', session('store_id', 1));
+
+        $priceListId = null;
+        if ($customerId) {
+            $customer = Customer::find($customerId);
+            $priceListId = $customer?->price_list_id;
+        }
+
+        $query = Product::with(['barcodes', 'currentPrice'])
+            ->where('allows_fractional_qty', true)
             ->when($departmentId, function ($q) use ($departmentId) {
                 return $q->where('department_id', $departmentId);
             });
@@ -42,16 +47,43 @@ class ScaleController extends Controller
             });
         }
 
-        $products = $query->take(20)->get()->map(function ($product) {
-            // Find the primary barcode or fallback to the first barcode/sku
-            $primaryBarcode = $product->barcodes->where('is_primary', true)->first() 
+        $products = $query->take(50)->get()->map(function ($product) use ($storeId, $customerId, $priceListId) {
+            $price = null;
+
+            if ($customerId) {
+                $price = DB::table('customer_product_prices')
+                    ->where('customer_id', $customerId)
+                    ->where('product_id', $product->id)
+                    ->value('price');
+            }
+
+            if (is_null($price)) {
+                $priceQuery = DB::table('product_prices')
+                    ->join('price_lists', 'product_prices.price_list_id', '=', 'price_lists.id')
+                    ->where('product_prices.product_id', $product->id);
+
+                if ($priceListId) {
+                    $priceQuery->where('price_lists.id', $priceListId);
+                } else {
+                    $priceQuery->where('price_lists.store_id', $storeId);
+                }
+
+                $price = $priceQuery->value('product_prices.sale_price');
+            }
+
+            if (is_null($price)) {
+                $price = $product->sale_price ?? 0.00;
+            }
+
+            $primaryBarcode = $product->barcodes->where('is_primary', true)->first()
                 ?? $product->barcodes->first();
 
             return [
                 'id' => $product->id,
                 'name' => $product->name,
                 'barcode' => $primaryBarcode ? $primaryBarcode->barcode : $product->sku,
-                'sale_price' => (float) $product->sale_price, // Uses your model's built-in accessor!
+                'sale_price' => (float) $price,
+                'price' => (float) $price,
             ];
         });
 
