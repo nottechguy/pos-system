@@ -20,6 +20,7 @@
     <script src="{{ asset('js/base.js') }}"></script>
     <script src="{{ asset('js/components.js') }}"></script>
     <script src="{{ asset('js/modules/scanner_module.js') }}"></script>
+    <script src="{{ asset('js/modules/snow_fall_manager.js') }}"></script>
     <script src="{{ asset('js/modules/KeyboardShortcuts.js') }}"></script>
     <script src="{{ asset('js/modules/PosStorageManager.js') }}"></script>
     <script src="{{ asset('js/modules/CashShiftUIController.js') }}"></script>
@@ -27,6 +28,10 @@
     <script src="{{ asset('js/modules/PosCashierController.js') }}"></script>
     <script>requireModule("PosUIController").init();</script>
     <script>requireModule("POSCashierController").init();</script>
+
+    <script>
+        window.POS_SNOWFALL_ENABLED = true;
+    </script>
 
     <!-- Module Configuration -->
     <script>
@@ -53,6 +58,10 @@
             document.body.classList.add("app-ready");
             document.getElementById("main_content").style.display = "flex"; // or block, depending on your pos.css
             requireModule("JSEventDispatcher").init();
+            setTimeout(function() {
+                requireModule("SnowFallManager").mount("appbar", { flakeCount: 40 });
+                requireModule("SnowFallManager").start();
+            }, 700);
         })
         .start();
     </script>

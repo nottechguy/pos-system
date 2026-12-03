@@ -50,7 +50,7 @@ defineModule("DialogManager", [], function (
         }
     }
 
-exports.open = function (modalElement, options) {
+    exports.open = function (modalElement, options) {
         options = options || {};
         if (activeModal) {
             exports.close();
@@ -330,8 +330,8 @@ defineModule("PosTemplateRegister", ["TemplateEngine"], function (global, requir
 
 }, null);
 
-defineModule("PosUIController", ["$", "CSSCore", "AsyncRequest", "TemplateEngine", "KeyboardShortcuts", "GlobalBarcodeScanner", "PosTemplateRegister", "DialogManager", "PosStorageManager"], function (
-    global, requireModule, requireDynamic, requireLazy, module, exports, $, CSSCore, AsyncRequest, TemplateEngine, KeyboardShortcuts, Scanner, PosTemplateRegister, DialogManager, PosStorageManager
+defineModule("PosUIController", ["$", "CSSCore", "AsyncRequest", "TemplateEngine", "KeyboardShortcuts", "GlobalBarcodeScanner", "PosTemplateRegister", "DialogManager", "PosStorageManager", "SnowFallManager"], function (
+    global, requireModule, requireDynamic, requireLazy, module, exports, $, CSSCore, AsyncRequest, TemplateEngine, KeyboardShortcuts, Scanner, PosTemplateRegister, DialogManager, PosStorageManager, SnowFallManager
 ) {
     'use strict';
 
