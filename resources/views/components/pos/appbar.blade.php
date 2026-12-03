@@ -1,4 +1,4 @@
-<div class="appbar" data-jsid="{'test_id' : 0}" data-jscontroller="POSAppbar" data-jscbi="[boot, 0, null, user_{{ auth()->user()->id }}]">
+<div id="appbar" class="appbar" data-jsid="{'test_id' : 0}" data-jscontroller="POSAppbar" data-jscbi="[boot, 0, null, user_{{ auth()->user()->id }}]">
 	<div class="appbar__container appbar__container-block">
 		<div class="appbar__section appbar__section--meta">
 			<span class="appbar__logo">
